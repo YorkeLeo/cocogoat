@@ -1,0 +1,35 @@
+name: Build SingleFile (manual)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update achievement data (latest amos-data)
+        run: git submodule update --init --remote --depth 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.11.1
+      - name: Install dependencies
+        run: pnpm install --ignore-scripts --no-frozen-lockfile
+      - name: Build single-file HTML
+        run: pnpm build:singlefile
+      - name: Rename output
+        run: |
+          mkdir -p dist/local
+          mv dist/index.html dist/local/cocogoat-web-local.html
+      - name: Upload HTML artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cocogoat-local
+          path: dist/local/
+          if-no-files-found: error
